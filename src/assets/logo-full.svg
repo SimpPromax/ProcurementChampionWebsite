@@ -1,0 +1,58 @@
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 52 84"
+  fill="none"
+  className="w-14 h-auto"
+  role="img"
+  aria-label="Procurement Champion medal"
+>
+  {/* Red ribbon */}
+  <path
+    d="M0 0H15L29 39H18L0 0Z"
+    fill="#B8322A"
+  />
+
+  {/* Navy ribbon */}
+  <path
+    d="M30 0H46L32 39H21L30 0Z"
+    fill="#172448"
+  />
+
+  {/* Gold medal outer ring */}
+  <circle
+    cx="25.5"
+    cy="59"
+    r="23.5"
+    fill="#E9B51B"
+    stroke="#B88708"
+    strokeWidth="1.5"
+  />
+
+  {/* Inner gold detailing */}
+  <circle
+    cx="25.5"
+    cy="59"
+    r="19.5"
+    stroke="#D49D12"
+    strokeWidth="1"
+  />
+
+  {/* Navy circular border */}
+  <circle
+    cx="25.5"
+    cy="59"
+    r="16.5"
+    stroke="#172448"
+    strokeWidth="1.8"
+  />
+
+  {/* Checkmark */}
+  <path
+    d="M16.5 59L23 65.5L35.5 51"
+    stroke="#172448"
+    strokeWidth="3.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  />
+</svg>
