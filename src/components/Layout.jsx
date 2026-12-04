@@ -5,46 +5,64 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Header from './Header'
 import Footer from './Footer'
+import ScrollToTop from './ScrollToTop'
 
-// Make sure the base Lenis smooth scrolling layout styles are loaded
 import 'lenis/dist/lenis.css'
 
-// Register the GSAP plugin
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger)
 
 /**
- * Sub-component to seamlessly update GSAP ScrollTrigger 
- * positions while Lenis performs its smooth dampening calculation.
+ * Bridges Lenis smooth-scroll frames with GSAP ScrollTrigger.
+ * Must be inside <ReactLenis> for useLenis() to resolve.
  */
 function ScrollConfiguration() {
-  const lenis = useLenis();
+  const lenis = useLenis()
 
   useEffect(() => {
-    if (!lenis) return;
+    if (!lenis) return
 
-    // Direct binding: updates trigger calculations on every smooth frame change
-    lenis.on('scroll', ScrollTrigger.update);
+    // Critical for pinned scrub sections — prevents GSAP from
+    // "catching up" after dropped frames
+    gsap.ticker.lagSmoothing(0)
+
+    lenis.on('scroll', ScrollTrigger.update)
 
     return () => {
-      lenis.off('scroll', ScrollTrigger.update);
-    };
-  }, [lenis]);
+      lenis.off('scroll', ScrollTrigger.update)
+    }
+  }, [lenis])
 
-  return null;
+  return null
 }
 
 export default function Layout() {
   return (
-    // Options configuration: adjust lerp (0.05 = heavier/slower, 0.15 = snappier)
-<ReactLenis root options={{ duration: 2.5, ease: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), autoRaf: true }}>
-      {/* Syncs Lenis positions with GSAP */}
+    <ReactLenis
+      root
+      options={{
+        duration: 2.5,
+        ease: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        autoRaf: true,
+      }}
+    >
       <ScrollConfiguration />
-      
-      <div className="min-h-screen flex flex-col">
+      <ScrollToTop />
+
+      <div className="min-h-screen flex flex-col bg-soft-cream-50 text-deep-navy-800">
+        {/* Accessibility skip link */}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-professional-green-500 text-white px-4 py-2 rounded-lg z-[100]"
+        >
+          Skip to main content
+        </a>
+
         <Header />
-        <main className="flex-1">
+
+        <main id="main-content" className="flex-1">
           <Outlet />
         </main>
+
         <Footer />
       </div>
     </ReactLenis>

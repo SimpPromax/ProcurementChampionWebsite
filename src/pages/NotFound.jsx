@@ -1,42 +1,48 @@
 import { Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4">
-      <div className="max-w-md w-full text-center flex flex-col items-center">
-        
-        {/* Native HTML5 Video Element */}
-        <div className="w-full max-w-sm aspect-square mb-6 flex items-center justify-center">
-          <video 
-            src="src/assets/404 Lottie.mp4" 
-            autoPlay 
-            loop 
-            muted 
-            playsInline
-            className="w-full h-full object-contain"
+    <>
+      <Helmet><title>Page not found | Procurement Champion</title></Helmet>
+
+      <section className="relative min-h-[75vh] bg-light-grey flex items-center overflow-hidden">
+        {/* Ribbon Motif */}
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div
+            className="absolute top-0 bottom-0 right-0 w-2/5"
+            style={{
+              backgroundImage:
+                'linear-gradient(115deg, transparent 55%, rgba(32,43,77,0.9) 55%, rgba(32,43,77,0.9) 68%, transparent 68%), ' +
+                'linear-gradient(115deg, transparent 69%, rgba(179,61,50,0.9) 69%, rgba(179,61,50,0.9) 76%, transparent 76%)',
+            }}
           />
         </div>
 
-        {/* Text Details */}
-        <h2 className="text-2xl md:text-3xl font-bold text-deep-navy-800 mb-2">
-          Page Not Found
-        </h2>
-        <p className="text-gray-500 mb-8 max-w-xs">
-          The page you are looking for doesn't exist or has been moved.
-        </p>
-
-        {/* Home Button */}
-        <Link
-          to="/"
-          className="inline-flex items-center justify-center gap-2 bg-clear-navy-500 text-white px-6 py-3 rounded-md font-semibold hover:bg-clear-navy-600 transition-all duration-300 shadow-md hover:shadow-lg"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
-          Back to Home
-        </Link>
-        
-      </div>
-    </div>
+        <div className="relative w-full px-6 md:px-10 lg:px-14 z-10">
+          <div className="max-w-xl">
+            <p className="text-brick text-xs uppercase tracking-[0.28em] font-semibold mb-4">Error 404</p>
+            <h1 className="font-heading font-bold text-6xl md:text-8xl text-navy leading-none">
+              4<span className="text-brick">0</span>4
+            </h1>
+            <span className="accent-line mt-6" aria-hidden="true" />
+            <h2 className="mt-6 font-heading font-bold text-2xl md:text-3xl text-navy">
+              We couldn't find that page.
+            </h2>
+            <p className="mt-3 text-navy/60 leading-relaxed">
+              The link may be out of date, or the page may have moved.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/" className="inline-flex items-center gap-2 bg-brick text-white px-6 py-3 rounded-lg font-semibold hover:bg-brick-light transition-colors">
+                Back to home
+              </Link>
+              <Link to="/services" className="inline-flex items-center gap-2 border border-navy/20 text-navy px-6 py-3 rounded-lg font-semibold hover:border-brick hover:text-brick transition-colors">
+                Browse services
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   )
 }

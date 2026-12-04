@@ -1,258 +1,375 @@
-import { useState, useEffect, useRef } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
 
-// Import your logos
-import iconLogo from '../assets/3d ppra transparent.png'
-import textLogo from '../assets/text ppra logo - Copy.png'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
+import gsap from 'gsap'
+import medalIcon from '../assets/logo-full.svg'
+
+const NAV_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'About', to: '/about' },
+  { label: 'Services', to: '/services' },
+  { label: 'Contact', to: '/contact' },
+]
 
 export default function Header() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
-  const headerRef = useRef(null)
-  const logoRef = useRef(null)
-  const headerInnerRef = useRef(null)
-  const location = useLocation()
+  const [scrolled, setScrolled] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
 
-  // Handle scroll throttle
+  const headerRef = useRef(null)
+  const drawerRef = useRef(null)
+  const overlayRef = useRef(null)
+
+  // Scroll detection
   useEffect(() => {
-    let ticking = false
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          setIsScrolled(window.scrollY > 30)
-          ticking = false
-        })
-        ticking = true
-      }
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    const onScroll = () => setScrolled(window.scrollY > 20)
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Close mobile menu on route change
+  // Header entrance animation
   useEffect(() => {
-    setIsMobileMenuOpen(false)
-  }, [location])
+    if (!headerRef.current) return
 
-  // Mount Mount Entrance Animation
-  useGSAP(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const tl = gsap.timeline({ defaults: { ease: 'power4.out' } })
-
-    tl.from(headerRef.current, {
-      yPercent: -100,
-      duration: 1,
+    const ctx = gsap.context(() => {
+      gsap.from(headerRef.current, {
+        y: -24,
+        opacity: 0,
+        duration: 0.6,
+        ease: 'power3.out',
+        clearProps: 'all',
+      })
     })
-    .from(logoRef.current, {
-      x: -20,
-      opacity: 0,
-      duration: 0.8,
-    }, '-=0.5')
-  }, { scope: headerRef })
 
-  // Sleek Shrink & Expansion Scroll Animation
-  useGSAP(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    return () => ctx.revert()
+  }, [])
 
-    if (isScrolled) {
-      // Shrink Header Space
-      gsap.to(headerRef.current, {
-        paddingTop: '0.5rem',
-        paddingBottom: '0.5rem',
-        duration: 0.5,
-        ease: 'power3.out',
-      })
-      // Sophisticated inward pull of content (no font stretching)
-      gsap.to(headerInnerRef.current, {
-        paddingLeft: '1.5rem',
-        paddingRight: '1.5rem',
-        maxWidth: '1200px',
-        duration: 0.5,
-        ease: 'power3.out',
-      })
-    } else {
-      // Reset to original spacious frame
-      gsap.to(headerRef.current, {
-        paddingTop: '1rem',
-        paddingBottom: '1rem',
-        duration: 0.5,
-        ease: 'power3.out',
-      })
-      gsap.to(headerInnerRef.current, {
-        paddingLeft: '0rem',
-        paddingRight: '0rem',
-        maxWidth: '100%',
-        duration: 0.5,
-        ease: 'power3.out',
-      })
+  // Mobile drawer animation
+  useEffect(() => {
+    const drawer = drawerRef.current
+    const overlay = overlayRef.current
+
+    if (!drawer || !overlay) return
+
+    const ctx = gsap.context(() => {
+      if (mobileOpen) {
+        gsap.set([drawer, overlay], {
+          visibility: 'visible',
+        })
+
+        gsap.set(drawer, {
+          pointerEvents: 'auto',
+        })
+
+        gsap.set(overlay, {
+          pointerEvents: 'auto',
+        })
+
+        gsap.to(drawer, {
+          x: 0,
+          opacity: 1,
+          duration: 0.35,
+          ease: 'power3.out',
+        })
+
+        gsap.to(overlay, {
+          opacity: 1,
+          duration: 0.3,
+          ease: 'power2.out',
+        })
+      } else {
+        gsap.to(drawer, {
+          x: '110%',
+          opacity: 0,
+          duration: 0.28,
+          ease: 'power3.in',
+          onComplete: () => {
+            gsap.set(drawer, {
+              visibility: 'hidden',
+              pointerEvents: 'none',
+            })
+          },
+        })
+
+        gsap.to(overlay, {
+          opacity: 0,
+          duration: 0.25,
+          ease: 'power2.in',
+          onComplete: () => {
+            gsap.set(overlay, {
+              visibility: 'hidden',
+              pointerEvents: 'none',
+            })
+          },
+        })
+      }
+    })
+
+    return () => ctx.revert()
+  }, [mobileOpen])
+
+  // Close menu when Escape is pressed
+  useEffect(() => {
+    if (!mobileOpen) return
+
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false)
+      }
     }
-  }, [isScrolled])
 
-  // Micro-interactions on Hover (Instead of squishing structural layout)
-  const handleLogoHover = () => {
-    gsap.to('.logo-text-container', { x: 4, duration: 0.3, ease: 'power2.out' })
-  }
+    window.addEventListener('keydown', handleEscape)
 
-  const handleLogoLeave = () => {
-    gsap.to('.logo-text-container', { x: 0, duration: 0.3, ease: 'power2.out' })
-  }
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [mobileOpen])
 
-  const navLinks = [
-    { to: '/', label: 'Home' },
-    { to: '/services', label: 'Services' },
-    { to: '/about', label: 'About' },
-    { to: '/news', label: 'News' },
-  ]
+  // Prevent background scrolling while menu is open
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : ''
+
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [mobileOpen])
+
+  // Close menu after navigating
+  const closeMenu = () => setMobileOpen(false)
 
   return (
     <header
       ref={headerRef}
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-500 py-4 ${
-        isScrolled 
-          ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-gray-100'
-          : 'bg-white/0 backdrop-blur-none shadow-none'
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-navy/5'
+          : 'bg-transparent'
       }`}
     >
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div 
-          ref={headerInnerRef}
-          className="mx-auto w-full"
-        >
-          <div className="flex items-center justify-between h-14 md:h-16">
-            
-            {/* Logo Section - Left Side */}
-            <div className="flex items-center gap-8 flex-1">
-              <Link
-                to="/"
-                ref={logoRef}
-                onMouseEnter={handleLogoHover}
-                onMouseLeave={handleLogoLeave}
-                className="flex items-center gap-3 group shrink-0"
-              >
-                {/* 3D Icon Logo */}
-                <img 
-                  src={iconLogo} 
-                  alt="PPRA Icon" 
-                  className="w-20 h-20 md:w-25 md:h-25 object-contain transition-transform duration-500 ease-out group-hover:scale-105"
-                />
-                {/* Text Logo Image */}
-                <div className="logo-text-container">
-                  <img 
-                    src={textLogo} 
-                    alt="PPRA Logo Text" 
-                    className="h-8 md:h-40 w-auto object-contain"
-                  />
-                </div>
-              </Link>
-            </div>
 
-            {/* Navigation and Actions - Right Side */}
-            <div className="hidden md:flex items-center gap-6 lg:gap-8">
-              {/* Navigation Menu */}
-              <nav className="flex items-center gap-1 lg:gap-2">
-                {navLinks.map((link) => (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    className={({ isActive }) =>
-                      `relative px-4 py-2 text-sm lg:text-base font-semibold transition-colors duration-300 group ${
-                        isActive
-                          ? 'text-clear-navy-600'
-                          : 'text-gray-600 hover:text-clear-navy-600'
-                      }`
-                    }
-                  >
-                    <span>{link.label}</span>
-                    <span className={`absolute bottom-0 left-4 right-4 h-0.5 bg-clear-navy-500 origin-left transform transition-transform duration-300 scale-x-0 group-hover:scale-x-100 ${
-                      location.pathname === link.to ? 'scale-x-100' : ''
-                    }`}></span>
-                  </NavLink>
-                ))}
-              </nav>
-              
-              {/* Call Button */}
-              <a
-                href="tel:+254700123456"
-                className="flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                <span className="hidden lg:inline text-sm font-semibold">Call Now</span>
-              </a>
+      {/* Ribbon Motif */}
+      <div
+        className="absolute inset-0 overflow-hidden pointer-events-none"
+        aria-hidden="true"
+      >
+        <div
+          className="absolute top-0 bottom-0 right-0 w-[55%] md:w-[45%]"
+          style={{
+            backgroundImage:
+              'linear-gradient(115deg, transparent 52%, #B33D32 52%, #B33D32 62%, transparent 62%), ' +
+              'linear-gradient(115deg, transparent 64%, #202B4D 64%, #202B4D 78%, transparent 78%)',
+          }}
+        />
+      </div>
 
-              {/* Referral Button - Professional Green */}
-              <a
-                href="#contact"
-                className="px-5 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 bg-professional-green-500 text-white hover:bg-professional-green-600 shadow-sm hover:shadow-md"
-              >
-                Make a Referral
-              </a>
-            </div>
+      {/* Header Content */}
+      <div className="relative w-full px-6 md:px-10 lg:px-14 z-50">
+        <div className="flex items-center justify-between h-16 md:h-20">
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg transition-colors duration-300 text-deep-navy-800 hover:bg-gray-50"
-              aria-label="Toggle menu"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {isMobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          {/* Logo */}
+          <Link
+            to="/"
+            onClick={closeMenu}
+            className="flex items-center gap-3 relative z-50"
+          >
+            <img
+              src={medalIcon}
+              alt="Procurement Champion Logo"
+              className="w-9 h-9 md:w-11 md:h-11 object-contain shrink-0"
+            />
+
+            <span className="font-heading font-bold leading-tight hidden sm:block">
+              <span
+                className={`block text-sm md:text-base transition-colors ${
+                  scrolled ? 'text-navy' : 'text-light-grey'
+                }`}
+              >
+                Procurement{' '}
+                <span className={scrolled ? 'text-brick' : 'text-gold'}>
+                  Champion
+                </span>
+              </span>
+
+              <span
+                className={`block text-[10px] tracking-[0.22em] font-semibold mt-0.5 transition-colors ${
+                  scrolled ? 'text-navy/60' : 'text-light-grey/70'
+                }`}
+              >
+                CONSULTING LIMITED
+              </span>
+            </span>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav
+            className="hidden lg:flex items-center gap-1 ml-12 relative z-20"
+            aria-label="Primary"
+          >
+            {NAV_LINKS.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === '/'}
+                className={({ isActive }) =>
+                  `relative px-4 py-2 text-sm font-medium transition-colors rounded-lg ${
+                    isActive
+                      ? scrolled
+                        ? 'text-brick'
+                        : 'text-gold'
+                      : scrolled
+                        ? 'text-navy/75 hover:text-navy hover:bg-navy/5'
+                        : 'text-light-grey/80 hover:text-light-grey hover:bg-white/10'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {link.label}
+
+                    {isActive && (
+                      <span
+                        className={`absolute left-4 right-4 -bottom-0.5 h-0.5 ${
+                          scrolled ? 'bg-brick' : 'bg-gold'
+                        }`}
+                      />
+                    )}
+                  </>
                 )}
-              </svg>
-            </button>
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Desktop CTA */}
+          <div className="hidden lg:flex items-center ml-auto relative z-20">
+            <Link
+              to="/contact"
+              className={`inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors shadow-sm ${
+                scrolled
+                  ? 'bg-brick text-white hover:bg-brick-light'
+                  : 'bg-gold text-navy hover:bg-gold-light'
+              }`}
+            >
+              Talk to us
+            </Link>
           </div>
 
-          {/* Mobile Menu Dropdown */}
-          {isMobileMenuOpen && (
-            <div className="md:hidden py-4 animate-in fade-in slide-in-from-top-5 duration-300">
-              <div className="bg-white border border-gray-100 rounded-xl shadow-xl p-4">
-                {navLinks.map((link) => (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={({ isActive }) =>
-                      `block px-4 py-2.5 rounded-lg text-base font-semibold transition-all duration-300 ${
-                        isActive
-                          ? 'bg-clear-navy-50 text-clear-navy-600'
-                          : 'text-gray-600 hover:bg-gray-50'
-                      }`
-                    }
-                  >
-                    {link.label}
-                  </NavLink>
-                ))}
-                <div className="border-t border-gray-100 mt-3 pt-3 space-y-2">
-                  <a
-                    href="tel:+254700123456"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-50"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
-                    Call Now
-                  </a>
-                  <a
-                    href="#contact"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block text-center font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-lg bg-professional-green-500 text-white hover:bg-professional-green-600"
-                  >
-                    Make a Referral
-                  </a>
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Hamburger - Controls Mobile and Tablet Menu */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-drawer"
+            className={`lg:hidden relative z-[60] w-11 h-11 flex flex-col items-center justify-center gap-1.5 rounded-lg transition ${
+              scrolled
+                ? 'hover:bg-navy/5'
+                : 'hover:bg-white/10'
+            }`}
+          >
+            <span
+              className={`block h-0.5 w-6 transition-all duration-300 ${
+                scrolled ? 'bg-navy' : 'bg-light-grey'
+              } ${
+                mobileOpen ? 'translate-y-2 rotate-45' : ''
+              }`}
+            />
+
+            <span
+              className={`block h-0.5 w-6 transition-all duration-200 ${
+                scrolled ? 'bg-navy' : 'bg-light-grey'
+              } ${
+                mobileOpen ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
+
+            <span
+              className={`block h-0.5 w-6 transition-all duration-300 ${
+                scrolled ? 'bg-navy' : 'bg-light-grey'
+              } ${
+                mobileOpen ? '-translate-y-2 -rotate-45' : ''
+              }`}
+            />
+          </button>
+
         </div>
       </div>
+
+      {/* Background Overlay */}
+      <div
+        ref={overlayRef}
+        onClick={closeMenu}
+        aria-hidden="true"
+        className="lg:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-30"
+        style={{
+          visibility: 'hidden',
+          opacity: 0,
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Mobile and Tablet Popup */}
+      <aside
+        id="mobile-drawer"
+        ref={drawerRef}
+        role="dialog"
+        aria-modal={mobileOpen}
+        aria-label="Mobile navigation"
+        className="lg:hidden fixed top-16 md:top-20 right-3 md:right-6 w-[85%] sm:w-[75%] md:w-[55%] max-w-[380px] bg-[#0B0F1A] text-light-grey shadow-2xl rounded-xl z-40 flex flex-col overflow-hidden"
+        style={{
+          visibility: 'hidden',
+          opacity: 0,
+          transform: 'translateX(110%)',
+          pointerEvents: 'none',
+        }}
+      >
+
+        {/* Drawer Header */}
+
+{/* Drawer Header */}
+<div className="flex items-center px-5 h-14 border-b border-white/10 shrink-0">
+  <span className="text-[11px] tracking-[0.22em] font-semibold text-light-grey/60">
+    MENU
+  </span>
+</div>
+
+
+        {/* Navigation Links */}
+        <nav
+          className="px-3 py-3 flex flex-col gap-1"
+          aria-label="Mobile"
+        >
+          {NAV_LINKS.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === '/'}
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-brick/15 text-brick-light'
+                    : 'text-light-grey/80 hover:text-white hover:bg-white/10'
+                }`
+              }
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* CTA */}
+        <div className="px-4 pb-4 pt-2 border-t border-white/10">
+          <Link
+            to="/contact"
+            onClick={closeMenu}
+            className="block text-center bg-brick text-white text-sm font-semibold px-4 py-3 rounded-lg hover:bg-brick-light transition"
+          >
+            Talk to us
+          </Link>
+        </div>
+
+      </aside>
+
     </header>
   )
 }

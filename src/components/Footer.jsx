@@ -1,250 +1,124 @@
-import React, { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import medalIcon from '../assets/logo-full.svg'
 
-// Local transparent image imports
-import imgP from '../assets/p transparent.png'
-import imgR from '../assets/r transparent.png'
-import imgA from '../assets/a transparent.png'
+const QUICK_LINKS = [
+  { label: 'About Us', to: '/about' },
+  { label: 'Services', to: '/services' },
+  { label: 'Contact', to: '/contact' },
+]
 
-if (typeof gsap !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger)
-}
+const SERVICE_LINKS = [
+  { label: 'Procurement Advisory', to: '/services#advisory' },
+  { label: 'Tender Management', to: '/services#tender' },
+  { label: 'Compliance & Audit', to: '/services#compliance' },
+  { label: 'Contract Management', to: '/services#contract' },
+  { label: 'Disputes & Claims', to: '/services#disputes' },
+  { label: 'Training', to: '/services#training' },
+]
 
 export default function Footer() {
-  const logoWrapperRef = useRef(null) // Added proper ref wrapper container
-  const letterPRef = useRef(null)
-  const letterP2Ref = useRef(null)
-  const letterRRef = useRef(null)
-  const letterARef = useRef(null)
-
-  useGSAP(() => {
-    const letters = [letterPRef.current, letterP2Ref.current, letterRRef.current, letterARef.current]
-    
-    // Safety check if items aren't rendered
-    if (letters.some(el => !el)) return
-
-    // Create a master timeline to keep animations organized
-    const masterTl = gsap.timeline()
-
-    // 1. Initial staggered premium fade-in
-    masterTl.fromTo(letters,
-      {
-        opacity: 0,
-        y: 50,
-        scale: 0.85
-      },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.8,
-        stagger: 0.12,
-        ease: "back.out(1.4)"
-      }
-    )
-
-// 2. Continuous Sequential Wave / Pulse Loop with a Delay Between Waves
-const pulseTimeline = gsap.timeline({
-  repeat: -1,        
-  repeatDelay: 5.0   // Long delay before a quick flash
-});
-
-pulseTimeline.to(letters, {
-  scale: 1.12,             
-  filter: "brightness(1.4)", 
-  duration: 0.2,       // Sharp, snappy pop
-  stagger: {
-    each: 0.08,        // Tight ripple effect down the sequence
-    yoyo: true,        
-    repeat: 1          
-  },
-  ease: "power1.out"
-});
-
-// Add this timeline to your master timeline
-masterTl.add(pulseTimeline, "-=0.2");
-
-    // 3. Scroll-triggered parallax effect fixed using logoWrapperRef
-    letters.forEach((letter) => {
-      gsap.to(letter, {
-        y: 40,
-        ease: "none",
-        scrollTrigger: {
-          trigger: logoWrapperRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1,
-          invalidateOnRefresh: true
-        }
-      })
-    })
-
-  }, [])
+  const year = new Date().getFullYear()
 
   return (
-    <footer className="footer_component bg-deep-navy-800 text-soft-cream-100 mt-20 relative overflow-hidden">
-      {/* Top Section with vertical lines */}
-      <div className="footer_top relative">
-        {/* Vertical Line Wrapper */}
-        <div className="line-wrapper absolute inset-0 flex justify-between px-8 pointer-events-none z-0">
-          <div className="vertical-line w-px h-full bg-white/30"></div>
-          <div className="vertical-line w-px h-full bg-white/30 hidden md:block"></div>
-          <div className="vertical-line w-px h-full bg-white/30 hidden md:block"></div>
-          <div className="vertical-line w-px h-full bg-white/30"></div>
-          <div className="vertical-line w-px h-full bg-white/30 hidden lg:block"></div>
-        </div>
+    <footer className="relative bg-navy-deep text-light-grey/80 overflow-hidden">
+      {/* Ribbon Motif (bottom right for depth) */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div
+          className="absolute bottom-0 right-0 w-[60%] h-[150%] opacity-10"
+          style={{
+            backgroundImage:
+              'linear-gradient(115deg, transparent 50%, #B33D32 50%, #B33D32 60%, transparent 60%), ' +
+              'linear-gradient(115deg, transparent 62%, #F4F6FA 62%, #F4F6FA 74%, transparent 74%)',
+            transform: 'translateX(20%) translateY(20%)',
+          }}
+        />
+      </div>
 
-        <div className="padding-global px-4 sm:px-6 lg:px-8">
-          <div className="container-large max-w-7xl mx-auto">
-            <div className="footer_top-wrapper grid grid-cols-1 lg:grid-cols-12 gap-8 py-16 relative z-10">
-              
-              {/* Left Column - Newsletter (Hidden but structured) */}
-              <div className="footer_left-wrapper lg:col-span-4">
-                <div className="line-height-150 hidden">
-                  <div className="text-style-allcaps text-sm font-semibold text-soft-cream-400">Join our newsletter</div>
-                </div>
-                <div className="footer_form-block hidden">
-                  <form className="footer_form flex">
-                    <input 
-                      type="email" 
-                      placeholder="Your Email*" 
-                      className="footer_form-input bg-white/10 border border-white/20 rounded-l-xl px-4 py-3 text-sm focus:outline-none focus:border-professional-green-500"
-                    />
-                    <button type="button" className="footer_form-button bg-professional-green-600 px-4 rounded-r-xl hover:bg-professional-green-700 transition-colors">
-                      <svg width="20" height="20" viewBox="0 0 14 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12.565 5.695L13.13 5.13L12.565 4.565L8.565 0.565L8 0L6.8675 1.1325C6.9 1.165 7.9675 2.2325 10.0675 4.3325H0V5.9325H10.0675C7.9675 8.0325 6.9 9.1 6.8675 9.1325L8 10.265L8.565 9.7L12.565 5.7V5.695Z" fill="currentColor"></path>
-                      </svg>
-                    </button>
-                  </form>
-                </div>
-              </div>
+      <div className="relative w-full px-6 md:px-10 lg:px-14 z-10">
+        <div className="grid gap-10 md:grid-cols-12 py-14 md:py-20">
+          {/* Brand Section */}
+          <div className="md:col-span-4 text-center md:text-left">
+            <Link to="/" className="flex items-center justify-center md:justify-start gap-3 mb-5">
+              <img
+                src={medalIcon}
+                alt="Procurement Champion Logo"
+                className="w-10 h-10 md:w-12 md:h-12 object-contain shrink-0"
+              />
+              <span className="font-heading font-bold leading-tight text-left">
+                <span className="block text-base md:text-lg text-white">
+                  Procurement <span className="text-brick-light">Champion</span>
+                </span>
+                <span className="block text-[11px] tracking-[0.22em] text-light-grey/60 font-semibold mt-0.5">
+                  CONSULTING LIMITED
+                </span>
+              </span>
+            </Link>
 
-              {/* Middle Column - Navigation Links */}
-              <div className="footer_menu-wrapper lg:col-span-5 grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Company Links */}
-                <div className="footer_link-column">
-                  <div className="text-style-muted-50 text-style-allcaps text-sm font-semibold text-soft-cream-400 uppercase tracking-wider mb-4">
-                    PPRA
-                  </div>
-                  <div className="footer_link-list flex flex-col space-y-3">
-                    <Link to="/about" className="footer_link text-soft-cream-300 hover:text-white transition-colors">About Us</Link>
-                    <Link to="/services" className="footer_link text-soft-cream-300 hover:text-white transition-colors">Services</Link>
-                    <Link to="/careers" className="footer_link text-soft-cream-300 hover:text-white transition-colors">Careers</Link>
-                    <Link to="/press" className="footer_link text-soft-cream-300 hover:text-white transition-colors">News & Press</Link>
-                    <Link to="/contact" className="footer_link text-soft-cream-300 hover:text-white transition-colors">Contact</Link>
-                  </div>
-                </div>
+            <p className="text-sm text-light-grey/60 leading-relaxed max-w-sm mx-auto md:mx-0">
+              Practical procurement. Better value. Stronger results. Advisory, compliance and contract support for public entities, contractors and businesses in Kenya.
+            </p>
 
-                {/* Resources Links */}
-                <div className="footer_link-column">
-                  <div className="text-style-muted-50 text-style-allcaps text-sm font-semibold text-soft-cream-400 uppercase tracking-wider mb-4">
-                    Resources
-                  </div>
-                  <div className="footer_link-list flex flex-col space-y-3">
-                    <a href="#" className="footer_link text-soft-cream-300 hover:text-white transition-colors">Market Reference Guide</a>
-                    <a href="#" className="footer_link text-soft-cream-300 hover:text-white transition-colors">AGPO Program</a>
-                    <a href="#" className="footer_link text-soft-cream-300 hover:text-white transition-colors">Compliance Reports</a>
-                    <a href="#" className="footer_link text-soft-cream-300 hover:text-white transition-colors">Tender Notices</a>
-                  </div>
-                </div>
+            <div className="mt-6 flex flex-wrap justify-center md:justify-start gap-2">
+              {['MCIPS', 'CFE', 'KISM', 'Ex-PPRA'].map((tag) => (
+                <span key={tag} className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-light-grey/80">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
 
-                {/* Connect Links */}
-                <div className="footer_link-column">
-                  <div className="text-style-muted-50 text-style-allcaps text-sm font-semibold text-soft-cream-400 uppercase tracking-wider mb-4">
-                    Connect
-                  </div>
-                  <div className="footer_link-list flex flex-col space-y-3">
-                    <a href="https://www.linkedin.com/company/ppra-kenya" target="_blank" rel="noopener noreferrer" className="footer_link text-soft-cream-300 hover:text-white transition-colors">LinkedIn</a>
-                    <a href="https://twitter.com/ppra_kenya" target="_blank" rel="noopener noreferrer" className="footer_link text-soft-cream-300 hover:text-white transition-colors">Twitter</a>
-                    <a href="#" className="footer_link text-soft-cream-300 hover:text-white transition-colors">YouTube</a>
-                  </div>
-                </div>
-              </div>
+          {/* Link columns: 2-up on mobile with centered content, 3-col on desktop */}
+          <div className="md:col-span-8 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 md:gap-x-8 justify-items-center md:justify-items-start">
+            {/* Quick Links */}
+            <div className="text-center md:text-left">
+              <h4 className="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-4">Quick Links</h4>
+              <ul className="space-y-2.5 text-sm">
+                {QUICK_LINKS.map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="text-light-grey/60 hover:text-gold transition-colors">{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-              {/* Right Column - Decor Image / Coordinates */}
-              <div className="footer_decor-wrapper lg:col-span-3 flex justify-end">
-                <div className="footer_decor-image text-soft-cream-500 text-right">
-                  <div className="text-xs font-mono opacity-50">
-                    1° 17' S<br />
-                    36° 49' E<br />
-                    Nairobi, Kenya
-                  </div>
-                </div>
-              </div>
+            {/* Services */}
+            <div className="text-center md:text-left">
+              <h4 className="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-4">Services</h4>
+              <ul className="space-y-2.5 text-sm">
+                {SERVICE_LINKS.map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="text-light-grey/60 hover:text-gold transition-colors">{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Get in Touch — centered when alone on mobile, single column on desktop */}
+            <div className="col-span-2 md:col-span-1 text-center md:text-left">
+              <h4 className="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-4">Get in Touch</h4>
+              <ul className="space-y-3 text-sm text-light-grey/60">
+                <li>Agip House, Haile Selassie Avenue, Nairobi</li>
+                <li>
+                  <a href="tel:+254712213017" className="hover:text-gold">+254 712 213 017</a> /{' '}
+                  <a href="tel:+254720793024" className="hover:text-gold">+254 720 793 024</a>
+                </li>
+                <li>
+                  <a href="mailto:info@procurementchamps.co.ke" className="hover:text-gold break-all">
+                    info@procurementchamps.co.ke
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Middle Section - Image Logo Layout with Added Wrapper Ref and hardware optimization styles */}
-      <div ref={logoWrapperRef} className="footer_middle w-full overflow-hidden">
-        <a 
-          href="/" 
-          aria-current="page" 
-          className="footer_image-wrapper w-inline-block w--current w-full grid grid-cols-4 items-center"
-        >
-          <img 
-            ref={letterPRef}
-            loading="lazy" 
-            src={imgP} 
-            alt="P" 
-            className="footer_logo-image is-1 w-full h-auto object-contain block will-change-transform"
-          />
-          <img 
-            ref={letterP2Ref}
-            loading="lazy" 
-            src={imgP} 
-            alt="P" 
-            className="footer_logo-image w-full h-auto object-contain block will-change-transform"
-          />
-          <img 
-            ref={letterRRef}
-            loading="lazy" 
-            src={imgR} 
-            alt="R" 
-            className="footer_logo-image w-full h-auto object-contain block will-change-transform md:scale-115"
-          />
-          <img 
-            ref={letterARef}
-            loading="lazy" 
-            src={imgA} 
-            alt="A" 
-            className="footer_logo-image w-full h-auto object-contain block will-change-transform md:scale-115"
-          />
-        </a>
-      </div>
-
-      {/* Bottom Section - Copyright & Legal Links */}
-      <div className="footer_bottom">
-        <div className="padding-global px-4 sm:px-6 lg:px-8">
-          <div className="container-large max-w-7xl mx-auto">
-            <div className="footer_bottom-wrapper flex flex-col md:flex-row justify-between items-center gap-4 text-sm py-6">
-              <div className="footer_credit-text text-soft-cream-400">
-                © 2026 PPRA Kenya. All rights reserved.
-              </div>
-              
-              <a 
-                href="https://www.yugenagency.co/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="footer_legal-link no-underline text-soft-cream-400 hover:text-white transition-colors"
-              >
-                Website by Leon Odhiambo
-              </a>
-              
-              <div className="footer_legal-list flex gap-6">
-                <Link to="/legal/privacy-policy" className="footer_legal-link text-soft-cream-400 hover:text-white transition-colors">
-                  Privacy Policy
-                </Link>
-                <Link to="/legal/terms-conditions" className="footer_legal-link text-soft-cream-400 hover:text-white transition-colors">
-                  Terms of Service
-                </Link>
-              </div>
-            </div>
-          </div>
+        <div className="border-t border-white/10 py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-light-grey/40 text-center md:text-left">
+          <p>© {year} Procurement Champion Consulting Limited.</p>
+          <p className="flex flex-wrap justify-center md:justify-start items-center gap-x-3 gap-y-1">
+            <span>Company No. PVT-OD1KZ8YM</span>
+            <span>·</span>
+            <span>KRA PIN P052477802G</span>
+          </p>
         </div>
       </div>
     </footer>

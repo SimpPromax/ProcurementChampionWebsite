@@ -1,217 +1,127 @@
 @import "tailwindcss";
-@import 'lenis/dist/lenis.css';
 
-/* Custom theme configuration using @theme directive */
 @theme {
-  /* Deep Navy */
-  --color-deep-navy-50: #e8e9f0;
-  --color-deep-navy-100: #d1d3e1;
-  --color-deep-navy-200: #a3a7c3;
-  --color-deep-navy-300: #757ba5;
-  --color-deep-navy-400: #474f87;
-  --color-deep-navy-500: #1a2369;
-  --color-deep-navy-600: #151c54;
-  --color-deep-navy-700: #10153f;
-  --color-deep-navy-800: #0a0e2a;
-  --color-deep-navy-900: #050715;
-  
-  /* Clear Navy */
-  --color-clear-navy-50: #eef2fc;
-  --color-clear-navy-100: #dde5f9;
-  --color-clear-navy-200: #bbcbf3;
-  --color-clear-navy-300: #99b1ed;
-  --color-clear-navy-400: #7797e7;
-  --color-clear-navy-500: #557de1;
-  --color-clear-navy-600: #4464b4;
-  --color-clear-navy-700: #334b87;
-  --color-clear-navy-800: #22325a;
-  --color-clear-navy-900: #11192d;
-  
-  /* Professional Green */
---color-professional-green-50: #ccffdd;
---color-professional-green-100: #99ffbb;
---color-professional-green-200: #66ff99;
---color-professional-green-300: #33ff77;
---color-professional-green-400: #00ff55;
---color-professional-green-500: #00ff44;  /* Neon luminous green */
---color-professional-green-600: #00cc37;
---color-professional-green-700: #009929;
---color-professional-green-800: #00661c;
---color-professional-green-900: #00330e;
-  
-  /* Trust Red */
-  --color-trust-red-50: #fdeef0;
-  --color-trust-red-100: #fbdde1;
-  --color-trust-red-200: #f7bbc3;
-  --color-trust-red-300: #f399a5;
-  --color-trust-red-400: #ef7787;
-  --color-trust-red-500: #eb5569;
-  --color-trust-red-600: #bc4454;
-  --color-trust-red-700: #8d333f;
-  --color-trust-red-800: #5e222a;
-  --color-trust-red-900: #2f1115;
-  
-  /* Soft Cream */
---color-soft-cream-50: #fffdf5;
---color-soft-cream-100: #fffbea;
---color-soft-cream-200: #fff7d5;
---color-soft-cream-300: #fff3c0;
---color-soft-cream-400: #ffefab;
---color-soft-cream-500: #ffeb96;  /* Pearl luminous cream */
---color-soft-cream-600: #ccbc78;
---color-soft-cream-700: #998d5a;
---color-soft-cream-800: #665e3c;
---color-soft-cream-900: #332f1e;
-  
-  /* Font family */
-  --font-sans: 'Inter', system-ui, sans-serif;
-  
-  /* Custom animations */
-  --animate-float: float 3s ease-in-out infinite;
+  /* === Brand palette (from the Champion logo) === */
+  --color-navy: #202B4D;
+  --color-navy-deep: #16203a;
+  --color-navy-mid: #2c3a63;
+  --color-navy-soft: #e6e8f0;
+
+  --color-brick: #B33D32;
+  --color-brick-light: #cc4a3e;
+  --color-brick-soft: #f7e6e4;
+
+  --color-gold: #E6B83F;
+  --color-gold-light: #f0cb66;
+  --color-gold-soft: #fdf5e2;
+
+  --color-light-grey: #F4F6FA;
+  --color-light-grey-mid: #e8ecf3;
+
+  --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
-}
-
-/* Custom utilities */
-@utility container-custom {
-  max-width: 80rem;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
-@utility section-title {
-  font-size: 1.875rem;
-  line-height: 2.25rem;
-  font-weight: 700;
-  color: var(--color-deep-navy-800);
-  margin-bottom: 1rem;
-}
-
-@media (width >= 48rem) {
-  .section-title {
-    font-size: 2.25rem;
-    line-height: 2.5rem;
-  }
-}
-
-@utility section-subtitle {
-  font-size: 1.125rem;
-  line-height: 1.75rem;
-  color: var(--color-gray-600);
-  max-width: 48rem;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* Base styles */
 @layer base {
-  html {
-    font-family: var(--font-sans);
-    scroll-behavior: smooth;
-  }
-  
   body {
-    background-color: var(--color-soft-cream-50);
+    font-family: var(--font-body);
+    color: var(--color-navy);
+    background: var(--color-light-grey);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  
-  #root {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
   }
 }
 
-/* Numbers Section Text Styles */
-.opsz-24 {
-  font-optical-sizing: auto;
+/* ============================================================
+   BRAND RIBBON MOTIF
+   Two diagonal lines from the logo: navy ribbon + red ribbon.
+   Anchored to the right edge of any container.
+   ============================================================ */
+.ribbon-hero {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
 }
 
-.stat-line {
-  transition: all 0.1s ease-out;
-  will-change: transform, opacity, filter;
+.ribbon-hero::before,
+.ribbon-hero::after {
+  content: "";
+  position: absolute;
+  width: 42%;
+  height: 220%;
+  top: -60%;
+  right: -6%;
+  transform: rotate(24deg);
+  transform-origin: top right;
 }
 
-.stat-line-content {
+/* Navy ribbon */
+.ribbon-hero::before {
+  background: linear-gradient(
+    to right,
+    var(--color-navy) 0%,
+    var(--color-navy) 48%,
+    transparent 48%
+  );
+  opacity: 0.92;
+}
+
+/* Brick ribbon */
+.ribbon-hero::after {
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    transparent 52%,
+    var(--color-brick) 52%,
+    var(--color-brick) 100%
+  );
+  opacity: 0.92;
+  transform: translateX(-30%) rotate(24deg);
+}
+
+/* Variant for dark hero backgrounds (light grey lines) */
+.ribbon-hero--light::before {
+  background: linear-gradient(
+    to right,
+    rgba(244, 246, 250, 0.14) 0%,
+    rgba(244, 246, 250, 0.14) 48%,
+    transparent 48%
+  );
+}
+.ribbon-hero--light::after {
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    transparent 52%,
+    rgba(230, 184, 63, 0.28) 52%,
+    rgba(230, 184, 63, 0.28) 100%
+  );
+}
+
+/* Thin accent line used under section headers */
+.accent-line {
   display: inline-block;
+  width: 4rem;
+  height: 2px;
+  background: var(--color-gold);
 }
 
-/* Responsive text adjustments */
-@media (max-width: 640px) {
-  .stat-line-content span {
-    display: block;
-    margin-left: 0 !important;
+/* Focus visible — accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-brick);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@layer utilities {
+  .reveal {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
   }
-  
-  .stat-line-content span:first-child {
-    margin-bottom: 0.5rem;
-  }
 }
-/* Force uniform logo sizes */
-.ticker-item img {
-  width: 120px !important;
-  height: 80px !important;
-  object-fit: contain !important;
-}
-
-/* For specific logos that need adjustment */
-.ticker-item img[alt="Open Contracting Partnership"],
-.ticker-item img[alt="Open Ownership"],
-.ticker-item img[alt="Competition Authority of Kenya"] {
-  object-fit: scale-down !important;
-}
-
-/* Add to your global CSS for backdrop blur support */
-.backdrop-blur-md {
-  backdrop-filter: blur(12px);
-}
-
-/* For smooth scaling animations */
-* {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-
-/* ==========================================================================
-   Horizontal Scrolling Gallery Animation
-   ========================================================================== */
-
-/* 1. Outer Viewport Container */
-.moving-logo {
-  width: 100%;
-  overflow-x: hidden;
-  cursor: grab;
-}
-
-.moving-logo:active {
-  cursor: grabbing;
-}
-
-/* 2. Inner Flex Track (Animated via GSAP) */
-.moving-logo flex.flex-nowrap {
-  display: flex !important;
-  flex-direction: row;
-  width: max-content; /* Prevents the flex container from crushing inner item dimensions */
-  will-change: transform; /* Signals the browser to use GPU acceleration for silky smooth movement */
-}
-
-/* 3. Individual Slides Base Layout */
-.moving-logo-inner--desktop.slide {
-  flex-shrink: 0; /* Prevents slides from scaling down or compressing under flex parent pressure */
-}
-
-/* 4. Child Elements Hover Effects */
-.moving-logo-inner--desktop > div {
-  transition: transform 0.3s ease;
-}
-
-.moving-logo-inner--desktop > div:hover {
-  transform: scale(1.02);
-}
-
-

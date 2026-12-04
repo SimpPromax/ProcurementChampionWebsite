@@ -1,38 +1,28 @@
 import { Routes, Route } from 'react-router-dom'
 import { useEffect } from 'react'
-import Header from './components/Header'
-import Footer from './components/Footer'
-import ScrollToTop from './components/ScrollToTop'
+import Layout from './components/Layout'
 import Home from './pages/Home'
-import About from './pages/About'
 import Services from './pages/Services'
+import About from './pages/About'
+import Contact from './pages/Contact'
 import NotFound from './pages/NotFound'
-import { ReactLenis } from 'lenis/react'; // Note the new clean import path
+import '@fortawesome/fontawesome-free/css/all.min.css'
 
-function App() {
-  // Prevent scroll restoration issues
+export default function App() {
+  // Prevent browser auto-restoring scroll on back/forward
   useEffect(() => {
     window.history.scrollRestoration = 'manual'
   }, [])
 
   return (
-    // autoRaf: true automatically takes care of the frame-rate ticking for React 19
-    <ReactLenis root options={{ lerp: 0.1, duration: 1.5, autoRaf: true }}>
-    <div className="min-h-screen flex flex-col">
-      <ScrollToTop />
-      <Header />
-      <main className="grow pt-20">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/About" element={<About />} />
-          <Route path="/Services" element={<Services />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-      <Footer />
-    </div>
-    </ReactLenis>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   )
 }
-
-export default App
